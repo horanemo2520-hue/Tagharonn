@@ -1,0 +1,730 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>تقارن با تا کردن</title>
+<meta name="claude:search" content="آزمایش تعاملی تقارن به فارسی: پنج شکل رنگی (L قرمز، پنج‌ضلعی زرد، شکل بنفش، Z آبی، لوزی سبز) که با یک خط‌چین قابل‌جابه‌جا تا می‌شوند تا دیده شود دو نیمه روی هم می‌افتند یا نه. خط‌های تقارن هر شکل را می‌شود نشان داد و یک پرسش انتخابی دارد. شبیه تمرین ریاضی «با تا کردن، خط تقارن را پیدا کن».">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+  /* Layout: a header with three real steps, then a grid of paper-like cards, one per shape, and a quiz card as the last cell. */
+  :root {
+    --bg: #eef2f8;
+    --surface: #ffffff;
+    --paper: #fbfcfe;
+    --ink: #1b2438;
+    --muted: #56627c;
+    --line: #d3dbea;
+    --grid: #e3e9f4;
+    --halo: rgba(255, 255, 255, 0.92);
+    --axis: #d6246e;
+    --primary: #243b9c;
+    --on-primary: #ffffff;
+    --ok: #0b6b49;
+    --ok-bg: #dcf4e9;
+    --bad: #9a3d0a;
+    --bad-bg: #fdeadb;
+    --info-bg: #e9eef9;
+    --f-display: 'Lalezar', 'Vazirmatn', Tahoma, system-ui, sans-serif;
+    --f-body: 'Vazirmatn', Tahoma, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1420;
+      --surface: #182033;
+      --paper: #141b2b;
+      --ink: #e9edf7;
+      --muted: #9aa6c0;
+      --line: #2b3550;
+      --grid: #1f2940;
+      --halo: rgba(15, 20, 32, 0.9);
+      --axis: #ff5c9a;
+      --primary: #8ea2ff;
+      --on-primary: #0f1420;
+      --ok: #62dbab;
+      --ok-bg: #12382c;
+      --bad: #ffb383;
+      --bad-bg: #3e2615;
+      --info-bg: #202b45;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1420;
+    --surface: #182033;
+    --paper: #141b2b;
+    --ink: #e9edf7;
+    --muted: #9aa6c0;
+    --line: #2b3550;
+    --grid: #1f2940;
+    --halo: rgba(15, 20, 32, 0.9);
+    --axis: #ff5c9a;
+    --primary: #8ea2ff;
+    --on-primary: #0f1420;
+    --ok: #62dbab;
+    --ok-bg: #12382c;
+    --bad: #ffb383;
+    --bad-bg: #3e2615;
+    --info-bg: #202b45;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.8;
+    padding-block: 28px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 1060px; margin-inline: auto; display: grid; gap: 28px; }
+
+  .intro { display: grid; gap: 14px; }
+  .intro h1 {
+    margin: 0;
+    font: 400 clamp(2rem, 7vw, 3.2rem) / 1.3 var(--f-display);
+    text-wrap: balance;
+  }
+  .lead { margin: 0; max-width: 62ch; color: var(--muted); font-size: 1.05rem; }
+  .steps {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  .steps li {
+    display: flex; gap: 12px; align-items: flex-start; min-width: 0;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px;
+  }
+  .steps .n {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--ink); color: var(--surface);
+    display: grid; place-items: center;
+    font: 400 1.25rem / 1 var(--f-display);
+  }
+  .steps p { margin: 0; font-size: .95rem; line-height: 1.8; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-inline: 4px; }
+  .card-title { margin: 0; font: 400 1.5rem / 1.4 var(--f-display); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+  .chip {
+    font-size: .8rem; font-weight: 600; padding: 1px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+  }
+  .chip.on { color: var(--ink); border-color: var(--axis); }
+
+  .stage {
+    position: relative; aspect-ratio: 1; width: 100%;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--line); border-radius: 12px;
+    user-select: none; -webkit-user-select: none;
+  }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .h {
+    position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+    border-radius: 50%; border: 3px solid var(--ink);
+    background: var(--surface); color: var(--ink);
+    padding: 0; display: grid; place-items: center;
+    touch-action: none; cursor: grab;
+  }
+  .h::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+  .h:active { cursor: grabbing; }
+  .h svg { width: 20px; height: 20px; pointer-events: none; }
+  .h-m { width: 42px; height: 42px; margin: -21px 0 0 -21px; background: var(--ink); color: var(--surface); }
+  .h.snapped { border-color: var(--axis); box-shadow: 0 0 0 5px rgba(214, 36, 110, .3); }
+  .h-m.snapped { background: var(--axis); color: #fff; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.4;
+    min-height: 44px; padding: 6px 16px; border-radius: 12px;
+    border: 2px solid var(--ink); background: transparent; color: var(--ink);
+    cursor: pointer; flex: 1 1 auto;
+  }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); flex: 1 1 100px; }
+  .btn.wide { flex: 2 1 150px; }
+  .btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn:focus-visible, .h:focus-visible, .pick:focus-visible {
+    outline: 3px solid var(--primary); outline-offset: 3px;
+  }
+
+  .status {
+    display: flex; gap: 8px; align-items: flex-start;
+    min-height: 4.4em; padding: 8px 10px; border-radius: 10px;
+    font-size: .92rem; line-height: 1.7;
+    background: var(--info-bg); color: var(--ink);
+  }
+  .status .ic { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+  .status .ic svg { width: 22px; height: 22px; display: block; }
+  .status.is-ok { background: var(--ok-bg); color: var(--ok); }
+  .status.is-bad { background: var(--bad-bg); color: var(--bad); }
+  .status .msg { min-width: 0; }
+
+  .quiz { gap: 14px; padding: 16px; }
+  .quiz h2 { margin: 0; font: 400 1.6rem / 1.4 var(--f-display); text-wrap: balance; }
+  .quiz p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick {
+    font: inherit; font-weight: 600; font-size: .95rem; line-height: 1.4;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 4px 14px; border-radius: 999px;
+    border: 2px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .pick[aria-pressed="true"] { border-color: var(--ink); background: var(--info-bg); }
+  .pick[aria-pressed="true"]::after { content: "✓"; font-weight: 800; }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<main class="page" dir="rtl" lang="fa">
+  <header class="intro">
+    <h1>تا کن و تقارن را پیدا کن</h1>
+    <p class="lead">هر شکل را با یک خط‌چین به دو نیمه تقسیم کن. اگر نیمهٔ تاشده دقیقاً روی نیمهٔ دیگر بیفتد، آن خط یک خط تقارن است.</p>
+    <ol class="steps">
+      <li><span class="n" aria-hidden="true">۱</span><p>دو سر خط‌چین را بچرخان و دایرهٔ وسط را بکش تا خط جابه‌جا شود.</p></li>
+      <li><span class="n" aria-hidden="true">۲</span><p>دکمهٔ «تا کن» را بزن و ببین دو نیمه روی هم می‌افتند یا نه.</p></li>
+      <li><span class="n" aria-hidden="true">۳</span><p>با خط‌های مختلف امتحان کن، بعد خط‌های تقارن را نشان بده و جواب خودت را بررسی کن.</p></li>
+    </ol>
+  </header>
+
+  <section class="grid" id="grid" aria-label="شکل‌ها">
+    <article class="card quiz" id="quiz">
+      <h2>کدام شکل خط تقارن ندارد؟</h2>
+      <p>یعنی در کدام شکل، دو نیمه هیچ‌وقت همدیگر را نمی‌پوشانند. شکل‌هایی را که فکر می‌کنی این‌طورند انتخاب کن.</p>
+      <div class="picks" id="picks" role="group" aria-label="انتخاب شکل‌ها"></div>
+      <div class="status is-info" id="quizStatus" role="status" aria-live="polite"><span class="ic"></span><span class="msg"></span></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="checkBtn">بررسی جواب</button>
+        <button type="button" class="btn wide" id="allBtn" aria-pressed="false">نشان دادن همهٔ خط‌های تقارن</button>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const S = 300, ARM = 88, LO = 95, HI = 205;
+  const DEG = Math.PI / 180, TAU = Math.PI * 2;
+  const fa = n => Number(n).toLocaleString('fa-IR');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const pent = [0, 1, 2, 3, 4].map(k => {
+    const a = -Math.PI / 2 + k * TAU / 5;
+    return [150 + 108 * Math.cos(a), 154 + 108 * Math.sin(a)];
+  });
+
+  const SHAPES = [
+    { id: 'red', name: 'قرمز', color: '#ec2227', show: Math.PI / 4,
+      pts: [[60, 60], [240, 60], [240, 149], [149, 149], [149, 240], [60, 240]] },
+    { id: 'yellow', name: 'زرد', color: '#fbc90f', pts: pent, show: Math.PI / 2 },
+    { id: 'purple', name: 'بنفش', color: '#8756a3', show: 0,
+      pts: [[150, 27], [214.7, 73.9], [190, 150], [214.7, 226.1], [150, 273], [85.3, 226.1], [110, 150], [85.3, 73.9]],
+      seam: [[110, 150], [190, 150]] },
+    { id: 'blue', name: 'آبی', color: '#00aeef',
+      pts: [[110, 63], [270, 63], [270, 150], [190, 150], [190, 237], [30, 237], [30, 150], [110, 150]] },
+    { id: 'green', name: 'سبز', color: '#6cbb45', show: 0,
+      pts: [[25, 150], [150, 80], [275, 150], [150, 220]] }
+  ];
+
+  const ICON = {
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+    bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+    rot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>',
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>'
+  };
+
+  /* ---------- geometry ---------- */
+  function centroid(p) {
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < p.length; i++) {
+      const j = (i + 1) % p.length;
+      const f = p[i][0] * p[j][1] - p[j][0] * p[i][1];
+      a += f; cx += (p[i][0] + p[j][0]) * f; cy += (p[i][1] + p[j][1]) * f;
+    }
+    a /= 2;
+    return { x: cx / (6 * a), y: cy / (6 * a) };
+  }
+  function reflectPts(pts, G, th) {
+    const c = Math.cos(th), s = Math.sin(th);
+    return pts.map(([x, y]) => {
+      const dx = x - G.x, dy = y - G.y, k = 2 * (dx * c + dy * s);
+      return [G.x + k * c - dx, G.y + k * s - dy];
+    });
+  }
+  function pathPts(ctx, pts) {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+  }
+
+  /* exact-ish symmetry detection: test candidate axes through the centroid */
+  const tc = document.createElement('canvas');
+  tc.width = tc.height = S;
+  const tx = tc.getContext('2d', { willReadFrequently: true });
+  function raster(pts) {
+    tx.clearRect(0, 0, S, S);
+    pathPts(tx, pts);
+    tx.fillStyle = '#000';
+    tx.fill();
+    const d = tx.getImageData(0, 0, S, S).data;
+    const m = new Uint8Array(S * S);
+    for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+    return m;
+  }
+  function findAxes(pts, G) {
+    const raw = [];
+    pts.forEach(([x, y]) => raw.push(Math.atan2(y - G.y, x - G.x)));
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        raw.push(Math.atan2(pts[j][1] - pts[i][1], pts[j][0] - pts[i][0]) + Math.PI / 2);
+      }
+    }
+    const cands = [];
+    raw.forEach(a => {
+      a = ((a % Math.PI) + Math.PI) % Math.PI;
+      const dup = cands.some(b => { const d = Math.abs(a - b); return Math.min(d, Math.PI - d) < 0.004; });
+      if (!dup) cands.push(a);
+    });
+    const base = raster(pts);
+    const axes = [];
+    cands.forEach(th => {
+      const m = raster(reflectPts(pts, G, th));
+      let xor = 0, uni = 0;
+      for (let i = 0; i < base.length; i++) {
+        if (base[i] | m[i]) { uni++; if (base[i] !== m[i]) xor++; }
+      }
+      if (uni && xor / uni < 0.02) axes.push({ th });
+    });
+    axes.sort((a, b) => a.th - b.th);
+    return axes;
+  }
+
+  SHAPES.forEach(sh => {
+    sh.G = centroid(sh.pts);
+    sh.axes = findAxes(sh.pts, sh.G);
+    sh.shown = sh.show === undefined ? sh.axes : sh.axes.filter(a => {
+      let d = Math.abs(a.th - sh.show) % Math.PI; d = Math.min(d, Math.PI - d);
+      return d < 2 * DEG;
+    });
+    sh.R = Math.max(...sh.pts.map(([x, y]) => Math.hypot(x - sh.G.x, y - sh.G.y))) + 18;
+    sh.C = { x: sh.G.x, y: sh.G.y };
+    sh.th = 0;
+    sh.mode = 'idle';      // idle | anim | folded
+    sh.t = 0;
+    sh.revealed = false;
+    sh.rp = 0;
+    sh.snapped = false;
+    sh.cache = null;
+  });
+
+  /* ---------- fold maths ---------- */
+  function foldMat(sh, t) {
+    const c = Math.cos(sh.th), s = Math.sin(sh.th), k = Math.cos(Math.PI * t);
+    const m11 = c * c + k * s * s, m12 = c * s - k * s * c, m22 = s * s + k * c * c;
+    return {
+      a: m11, b: m12, c: m12, d: m22,
+      e: sh.C.x - (m11 * sh.C.x + m12 * sh.C.y),
+      f: sh.C.y - (m12 * sh.C.x + m22 * sh.C.y)
+    };
+  }
+  function clipHalf(ctx, sh, side) {
+    const c = Math.cos(sh.th), s = Math.sin(sh.th), nx = -s * side, ny = c * side, B = 1000;
+    const x1 = sh.C.x - c * B, y1 = sh.C.y - s * B, x2 = sh.C.x + c * B, y2 = sh.C.y + s * B;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.lineTo(x2 + nx * B, y2 + ny * B); ctx.lineTo(x1 + nx * B, y1 + ny * B);
+    ctx.closePath();
+    ctx.clip();
+  }
+  function crosses(sh) {
+    const c = Math.cos(sh.th), s = Math.sin(sh.th);
+    let mn = Infinity, mx = -Infinity;
+    sh.pts.forEach(([x, y]) => {
+      const d = (x - sh.C.x) * -s + (y - sh.C.y) * c;
+      mn = Math.min(mn, d); mx = Math.max(mx, d);
+    });
+    return mn < -2 && mx > 2;
+  }
+  function snap(sh) {
+    sh.snapped = false;
+    for (const ax of sh.axes) {
+      let d = ((sh.th - ax.th) % Math.PI + Math.PI) % Math.PI;
+      d = Math.min(d, Math.PI - d);
+      if (d > 5 * DEG) continue;
+      const ux = Math.cos(ax.th), uy = Math.sin(ax.th);
+      const dx = sh.C.x - sh.G.x, dy = sh.C.y - sh.G.y;
+      if (Math.abs(dx * uy - dy * ux) > 10) continue;
+      const t = dx * ux + dy * uy;
+      sh.C = { x: sh.G.x + ux * t, y: sh.G.y + uy * t };
+      sh.th = Math.cos(sh.th - ax.th) >= 0 ? ax.th : ax.th + Math.PI;
+      sh.snapped = true;
+      break;
+    }
+  }
+
+  /* ---------- fold result (pixel comparison of the two halves) ---------- */
+  const oc = document.createElement('canvas');
+  const ox = oc.getContext('2d', { willReadFrequently: true });
+  function buildCache(sh) {
+    const w = sh.cv.width, h = sh.cv.height, sc = w / S;
+    oc.width = w; oc.height = h;
+    const mask = draw => {
+      ox.setTransform(1, 0, 0, 1, 0, 0);
+      ox.clearRect(0, 0, w, h);
+      ox.setTransform(sc, 0, 0, sc, 0, 0);
+      draw(ox);
+      const d = ox.getImageData(0, 0, w, h).data;
+      const m = new Uint8Array(w * h);
+      for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+      return m;
+    };
+    const mA = mask(c => { c.save(); clipHalf(c, sh, 1); pathPts(c, sh.pts); c.fillStyle = '#000'; c.fill(); c.restore(); });
+    const mB = mask(c => {
+      c.save(); const M = foldMat(sh, 1); c.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+      clipHalf(c, sh, -1); pathPts(c, sh.pts); c.fillStyle = '#000'; c.fill(); c.restore();
+    });
+    const img = new ImageData(w, h), px = img.data;
+    const per = Math.max(6, Math.round(sc * 6));
+    let xor = 0, uni = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x, a = mA[i], b = mB[i];
+        if (a | b) {
+          uni++;
+          if (a !== b) {
+            xor++;
+            const k = i * 4;
+            if (((x + y) % (per * 2)) < per) { px[k] = 27; px[k + 1] = 36; px[k + 2] = 56; px[k + 3] = 240; }
+            else { px[k] = 255; px[k + 1] = 255; px[k + 2] = 255; px[k + 3] = 235; }
+          }
+        }
+      }
+    }
+    const hc = document.createElement('canvas');
+    hc.width = w; hc.height = h;
+    hc.getContext('2d').putImageData(img, 0, 0);
+    const ratio = uni ? xor / uni : 1;
+    sh.cache = { w, hatch: hc, ratio, match: ratio < 0.02 };
+  }
+
+  /* ---------- drawing ---------- */
+  function tokens() {
+    const s = getComputedStyle(document.documentElement);
+    const v = (n, d) => (s.getPropertyValue(n).trim() || d);
+    return { ink: v('--ink', '#1b2438'), halo: v('--halo', 'rgba(255,255,255,.9)'), axis: v('--axis', '#d6246e') };
+  }
+  function strokeLine(ctx, x1, y1, x2, y2, color, dash, width, halo) {
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.lineWidth = width + 5; ctx.strokeStyle = halo; ctx.stroke();
+    ctx.lineCap = 'butt'; ctx.setLineDash(dash); ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke();
+    ctx.restore();
+  }
+  function drawFoldLine(ctx, sh, tk) {
+    const c = Math.cos(sh.th), s = Math.sin(sh.th), B = 500;
+    strokeLine(ctx, sh.C.x - c * B, sh.C.y - s * B, sh.C.x + c * B, sh.C.y + s * B, tk.ink, [9, 7], 2.6, tk.halo);
+  }
+  function drawAxes(ctx, sh, tk) {
+    if (sh.rp <= 0) return;
+    sh.shown.forEach(ax => {
+      const c = Math.cos(ax.th), s = Math.sin(ax.th), r = sh.R * sh.rp;
+      strokeLine(ctx, sh.G.x - c * r, sh.G.y - s * r, sh.G.x + c * r, sh.G.y + s * r, tk.axis, [10, 6], 3.2, tk.halo);
+    });
+  }
+  function fillShape(ctx, sh, lighten) {
+    pathPts(ctx, sh.pts);
+    ctx.fillStyle = sh.color; ctx.fill();
+    if (lighten) { ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.fill(); }
+  }
+
+  function drawSeam(ctx, sh) {
+    if (!sh.seam) return;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(sh.seam[0][0], sh.seam[0][1]); ctx.lineTo(sh.seam[1][0], sh.seam[1][1]);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke();
+    ctx.restore();
+  }
+
+  function render(sh) {
+    const cv = sh.cv, ctx = sh.ctx, w = cv.width, h = cv.height, sc = w / S;
+    if (!w) return;
+    const tk = tokens();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.setTransform(sc, 0, 0, sc, 0, 0);
+
+    if (sh.mode === 'idle') {
+      fillShape(ctx, sh, false);
+      drawSeam(ctx, sh);
+      drawAxes(ctx, sh, tk);
+      drawFoldLine(ctx, sh, tk);
+    } else if (sh.mode === 'anim') {
+      ctx.save(); clipHalf(ctx, sh, 1); fillShape(ctx, sh, false); ctx.restore();
+      ctx.save();
+      const M = foldMat(sh, sh.t);
+      ctx.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+      clipHalf(ctx, sh, -1);
+      if (sh.t > 0.02 && sh.t < 0.98) { ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 10 * sc; }
+      fillShape(ctx, sh, sh.t > 0.5);
+      ctx.restore();
+      drawAxes(ctx, sh, tk);
+      drawFoldLine(ctx, sh, tk);
+    } else {
+      if (!sh.cache || sh.cache.w !== w) buildCache(sh);
+      ctx.save(); clipHalf(ctx, sh, 1); fillShape(ctx, sh, false); ctx.restore();
+      ctx.save();
+      const M = foldMat(sh, 1);
+      ctx.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+      clipHalf(ctx, sh, -1); fillShape(ctx, sh, false);
+      ctx.restore();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(sh.cache.hatch, 0, 0);
+      ctx.setTransform(sc, 0, 0, sc, 0, 0);
+      ctx.save(); clipHalf(ctx, sh, -1); pathPts(ctx, sh.pts);
+      ctx.setLineDash([6, 5]); ctx.lineWidth = 1.6; ctx.strokeStyle = tk.ink; ctx.globalAlpha = 0.55; ctx.stroke();
+      ctx.restore();
+      drawAxes(ctx, sh, tk);
+      drawFoldLine(ctx, sh, tk);
+    }
+  }
+
+  /* ---------- UI ---------- */
+  const grid = document.getElementById('grid');
+  const quizCard = document.getElementById('quiz');
+  const HINT = 'دو سر خط‌چین را بچرخان یا دایرهٔ وسط را بکش، بعد «تا کن» را بزن.';
+
+  function setStatus(box, kind, text) {
+    box.className = 'status is-' + kind;
+    box.querySelector('.ic').innerHTML = ICON[kind];
+    box.querySelector('.msg').textContent = text;
+  }
+  function place(sh) {
+    const c = Math.cos(sh.th), s = Math.sin(sh.th);
+    const put = (el, x, y) => { el.style.left = (x / S * 100) + '%'; el.style.top = (y / S * 100) + '%'; };
+    put(sh.hA, sh.C.x - c * ARM, sh.C.y - s * ARM);
+    put(sh.hB, sh.C.x + c * ARM, sh.C.y + s * ARM);
+    put(sh.hM, sh.C.x, sh.C.y);
+    [sh.hA, sh.hB, sh.hM].forEach(h => h.classList.toggle('snapped', sh.snapped));
+  }
+  function syncUI(sh) {
+    sh.foldBtn.textContent = sh.mode === 'folded' ? 'باز کن' : 'تا کن';
+    sh.axesBtn.setAttribute('aria-pressed', String(sh.revealed));
+    sh.axesBtn.textContent = sh.revealed ? 'پنهان کردن خط‌های تقارن' : 'نشان دادن خط‌های تقارن';
+    const n = sh.axes.length;
+    sh.chip.textContent = sh.revealed ? (n ? 'خط تقارن دارد' : 'بدون خط تقارن') : '؟ خط تقارن';
+    sh.chip.classList.toggle('on', sh.revealed);
+  }
+  function tween(sh, from, to, ms, onStep, done) {
+    cancelAnimationFrame(sh.raf);
+    const t0 = performance.now(), dur = reduce ? 0 : ms;
+    const step = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      onStep(from + (to - from) * e);
+      if (k < 1) sh.raf = requestAnimationFrame(step); else if (done) done();
+    };
+    sh.raf = requestAnimationFrame(step);
+  }
+  function unfoldNow(sh) {
+    if (sh.mode === 'idle') return;
+    cancelAnimationFrame(sh.raf);
+    sh.mode = 'idle'; sh.t = 0; sh.cache = null;
+    setStatus(sh.st, 'info', HINT);
+    syncUI(sh);
+  }
+  function doFold(sh) {
+    if (sh.mode === 'anim') return;
+    if (sh.mode === 'folded') {
+      sh.mode = 'anim';
+      tween(sh, 1, 0, 600, v => { sh.t = v; render(sh); }, () => {
+        sh.mode = 'idle'; sh.t = 0; sh.cache = null;
+        setStatus(sh.st, 'info', HINT); syncUI(sh); render(sh);
+      });
+      return;
+    }
+    if (!crosses(sh)) {
+      setStatus(sh.st, 'bad', 'خط‌چین از روی شکل رد نمی‌شود. آن را به سمت شکل ببر.');
+      return;
+    }
+    sh.mode = 'anim';
+    setStatus(sh.st, 'info', 'در حال تا کردن…');
+    tween(sh, 0, 1, 1200, v => { sh.t = v; render(sh); }, () => {
+      sh.mode = 'folded'; sh.t = 1;
+      buildCache(sh);
+      if (sh.cache.match) setStatus(sh.st, 'ok', 'دو نیمه کاملاً روی هم افتادند. این خط‌چین یک خط تقارن است.');
+      else setStatus(sh.st, 'bad', 'دو نیمه روی هم نیفتادند. جاهای راه‌راه، نیمه‌ها را نمی‌پوشانند. خط را عوض کن و دوباره امتحان کن.');
+      syncUI(sh); render(sh);
+    });
+  }
+  function setReveal(sh, on) {
+    sh.revealed = on;
+    syncUI(sh);
+    if (sh.mode === 'idle') {
+      if (on) {
+        const n = sh.axes.length;
+        setStatus(sh.st, 'info', n
+          ? (n > sh.shown.length ? 'این شکل خط تقارن دارد. خط صورتی یکی از آن‌هاست و شکل خط‌های دیگری هم دارد.' : 'این شکل خط تقارن دارد. خط صورتی را ببین.')
+          : 'این شکل هیچ خط تقارنی ندارد. هر طور که تا کنی، نیمه‌ها روی هم نمی‌افتند.');
+      } else setStatus(sh.st, 'info', HINT);
+    }
+    tween(sh, sh.rp, on ? 1 : 0, 450, v => { sh.rp = v; render(sh); });
+  }
+
+  SHAPES.forEach(sh => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="card-head"><h2 class="card-title"><span class="dot" style="background:' + sh.color + '"></span>شکل ' + sh.name + '</h2><span class="chip">؟ خط تقارن</span></div>' +
+      '<div class="stage"><canvas role="img" aria-label="شکل ' + sh.name + ' با خط‌چین تا"></canvas>' +
+      '<button type="button" class="h h-e" aria-label="چرخاندن خط‌چین، سر اول">' + ICON.rot + '</button>' +
+      '<button type="button" class="h h-e" aria-label="چرخاندن خط‌چین، سر دوم">' + ICON.rot + '</button>' +
+      '<button type="button" class="h h-m" aria-label="جابه‌جا کردن خط‌چین">' + ICON.move + '</button></div>' +
+      '<div class="actions"><button type="button" class="btn primary">تا کن</button>' +
+      '<button type="button" class="btn wide" aria-pressed="false">نشان دادن خط‌های تقارن</button></div>' +
+      '<div class="status is-info" role="status" aria-live="polite"><span class="ic"></span><span class="msg"></span></div>';
+    grid.insertBefore(card, quizCard);
+
+    sh.card = card;
+    sh.stage = card.querySelector('.stage');
+    sh.cv = card.querySelector('canvas');
+    sh.ctx = sh.cv.getContext('2d');
+    const hs = card.querySelectorAll('.h');
+    sh.hA = hs[0]; sh.hB = hs[1]; sh.hM = hs[2];
+    sh.foldBtn = card.querySelector('.btn.primary');
+    sh.axesBtn = card.querySelector('.btn.wide');
+    sh.chip = card.querySelector('.chip');
+    sh.st = card.querySelector('.status');
+    setStatus(sh.st, 'info', HINT);
+
+    const toLogical = e => {
+      const r = sh.stage.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * S, y: (e.clientY - r.top) / r.height * S };
+    };
+    const apply = (kind, p) => {
+      if (kind === 'm') {
+        sh.C.x = clamp(p.x, LO, HI); sh.C.y = clamp(p.y, LO, HI);
+      } else {
+        const dx = p.x - sh.C.x, dy = p.y - sh.C.y;
+        if (Math.hypot(dx, dy) < 12) return;
+        sh.th = Math.atan2(dy, dx) + (kind === 'a' ? Math.PI : 0);
+      }
+      snap(sh); place(sh); render(sh);
+    };
+    [[sh.hA, 'a'], [sh.hB, 'b'], [sh.hM, 'm']].forEach(([el, kind]) => {
+      el.addEventListener('pointerdown', e => {
+        if (sh.mode === 'anim') return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        unfoldNow(sh);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!el.hasPointerCapture(e.pointerId)) return;
+        apply(kind, toLogical(e));
+      });
+      el.addEventListener('keydown', e => {
+        const keys = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+        if (!(e.key in keys) || sh.mode === 'anim') return;
+        e.preventDefault();
+        unfoldNow(sh);
+        const k = keys[e.key], big = e.shiftKey;
+        if (kind === 'm') {
+          const stepPx = big ? 16 : 4;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') sh.C.x = clamp(sh.C.x + k * stepPx, LO, HI);
+          else sh.C.y = clamp(sh.C.y - k * stepPx, LO, HI);
+        } else {
+          sh.th += k * (big ? 10 : 2) * DEG;
+        }
+        snap(sh); place(sh); render(sh);
+      });
+    });
+    sh.foldBtn.addEventListener('click', () => doFold(sh));
+    sh.axesBtn.addEventListener('click', () => { setReveal(sh, !sh.revealed); updateAllBtn(); });
+
+    new ResizeObserver(() => {
+      const r = sh.stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const px = Math.max(1, Math.round(r.width * dpr));
+      if (sh.cv.width !== px) { sh.cv.width = px; sh.cv.height = px; sh.cache = null; }
+      render(sh);
+    }).observe(sh.stage);
+
+    place(sh); syncUI(sh);
+  });
+
+  /* ---------- quiz ---------- */
+  const picksBox = document.getElementById('picks');
+  const quizStatus = document.getElementById('quizStatus');
+  const checkBtn = document.getElementById('checkBtn');
+  const allBtn = document.getElementById('allBtn');
+  const picked = new Set();
+  setStatus(quizStatus, 'info', 'شکل‌ها را امتحان کن، بعد جواب‌هایت را انتخاب کن و «بررسی جواب» را بزن.');
+
+  SHAPES.forEach(sh => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pick';
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="dot" style="background:' + sh.color + '"></span>' + sh.name;
+    b.addEventListener('click', () => {
+      if (picked.has(sh.id)) picked.delete(sh.id); else picked.add(sh.id);
+      b.setAttribute('aria-pressed', String(picked.has(sh.id)));
+    });
+    picksBox.appendChild(b);
+  });
+
+  const joinNames = list => list.map(s => s.name).join(' و ');
+  checkBtn.addEventListener('click', () => {
+    const none = SHAPES.filter(s => s.axes.length === 0);
+    const chosen = SHAPES.filter(s => picked.has(s.id));
+    if (!chosen.length) { setStatus(quizStatus, 'info', 'اول دست‌کم یک شکل را انتخاب کن.'); return; }
+    const wrong = chosen.filter(s => s.axes.length > 0);
+    const missing = none.filter(s => !picked.has(s.id));
+    if (!wrong.length && !missing.length) {
+      setStatus(quizStatus, 'ok', 'آفرین! شکل' + (none.length > 1 ? '‌های ' : ' ') + joinNames(none) +
+        ' خط تقارن ندارند. هر خطی که بکشی، یک نیمه روی نیمهٔ دیگر نمی‌افتد.');
+    } else if (wrong.length) {
+      setStatus(quizStatus, 'bad', 'بین انتخاب‌هایت شکلی هست که خط تقارن دارد. آن را با چند خط مختلف تا کن و پیدایش کن.');
+    } else {
+      setStatus(quizStatus, 'bad', 'درست می‌روی، ولی شکل دیگری هم هست که خط تقارن ندارد.');
+    }
+  });
+  function updateAllBtn() {
+    const all = SHAPES.every(s => s.revealed);
+    allBtn.setAttribute('aria-pressed', String(all));
+    allBtn.textContent = all ? 'پنهان کردن همهٔ خط‌ها' : 'نشان دادن همهٔ خط‌های تقارن';
+  }
+  allBtn.addEventListener('click', () => {
+    const target = !SHAPES.every(s => s.revealed);
+    SHAPES.forEach(s => setReveal(s, target));
+    updateAllBtn();
+  });
+
+  /* ---------- theme changes ---------- */
+  const redrawAll = () => SHAPES.forEach(render);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+  new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body></html>
